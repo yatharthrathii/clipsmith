@@ -1,0 +1,41 @@
+# ---- secrets
+.env
+.secrets/
+
+# ---- sirf code git me jaata hai. Media, exports, brand images, reports, caches: sab bahar.
+.cache/
+*.log
+__pycache__/
+.pytest_cache/
+_chk.png
+
+# ---- story data: git me NAHI. Software har story khud banata hai (studio new / import / build).
+# story.json, scripts, parts, kit.md, images, clips, exports, reports: sab bahar.
+stories/
+sims/explain/timing/
+
+# ---- brand (DP/banner/watermark + source images): personal data, git me nahi
+brand/
+
+# koi bhi media file kahin bhi
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.opus
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.blend
+*.blend1
+*.onnx
+
+# ---- python build
+build/
+dist/
+*.egg-info/

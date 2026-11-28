@@ -1,0 +1,259 @@
+{
+ "_note": "catalog: asli CC0 recordings (freesound id pinned). alias: script ke purane synth naam -> library naam; \"\" = synth hi rakho (tonal).",
+ "alias": {
+  "whoosh": "whoosh_soft",
+  "hs_whoosh": "whoosh_long",
+  "cine_impact": "impact_deep",
+  "bass_drop": "sub_drop",
+  "cine_rise": "riser",
+  "tonal_rise": "riser",
+  "label_tick": "ui_tick",
+  "ui_blip": "ui_pop",
+  "relay_click": "switch_click",
+  "connector_click": "switch_click",
+  "connector_latch": "switch_click",
+  "wind_howl": "wind_strong",
+  "roof_wind": "wind_strong",
+  "night_wind": "wind_strong",
+  "descent_wind": "wind_strong",
+  "heli_chop": "helicopter",
+  "rooftop_amb": "city_far",
+  "city_amb": "city_far",
+  "roadside_amb": "city_far",
+  "night_room_amb": "room_tone",
+  "bathroom_amb": "room_tone",
+  "lab_amb": "room_tone",
+  "garage_amb": "room_tone",
+  "hydraulic_whine": "actuator",
+  "steel_groan": "metal_creak",
+  "steel_ring": "metal_clang",
+  "wagon_clank": "metal_clang",
+  "hoist_rattle": "chain_rattle",
+  "bolt_rattle": "ratchet",
+  "arc_crack": "electric_zap",
+  "pantograph_zap": "electric_zap",
+  "contact_buzz": "electric_buzz",
+  "glass_shatter": "glass_break",
+  "splash": "water_splash",
+  "splash_small": "water_splash",
+  "heartbeat_low": "heartbeat",
+  "air_hiss": "steam_hiss",
+  "gas_hiss": "steam_hiss",
+  "air_dump": "air_release",
+  "foot_shuffle": "footsteps",
+  "lift_ding": "elevator_ding",
+  "rupture_boom": "explosion_far",
+  "cng_blast": "explosion_far",
+  "low_drone": "",
+  "sim_accent": "",
+  "soft_resolve": "",
+  "bg_drone": "",
+  "space_bed": ""
+ },
+ "catalog": {
+  "whoosh_soft": {
+   "id": 60013,
+   "kind": "shot"
+  },
+  "whoosh_long": {
+   "id": 171255,
+   "kind": "shot"
+  },
+  "impact_deep": {
+   "id": 512389,
+   "kind": "shot"
+  },
+  "sub_drop": {
+   "id": 428073,
+   "kind": "shot"
+  },
+  "riser": {
+   "id": 685256,
+   "kind": "shot"
+  },
+  "ui_tick": {
+   "id": 467951,
+   "kind": "shot"
+  },
+  "ui_pop": {
+   "id": 447910,
+   "kind": "shot"
+  },
+  "switch_click": {
+   "id": 566176,
+   "kind": "shot"
+  },
+  "wind_strong": {
+   "id": 376534,
+   "kind": "amb"
+  },
+  "helicopter": {
+   "id": 413655,
+   "kind": "shot"
+  },
+  "construction_amb": {
+   "id": 479554,
+   "kind": "amb"
+  },
+  "city_far": {
+   "id": 457556,
+   "kind": "amb"
+  },
+  "crane_motor": {
+   "id": 468068,
+   "kind": "shot"
+  },
+  "actuator": {
+   "id": 683807,
+   "kind": "shot"
+  },
+  "impact_wrench": {
+   "id": 466716,
+   "kind": "shot"
+  },
+  "metal_creak": {
+   "id": 238289,
+   "kind": "shot"
+  },
+  "metal_clang": {
+   "id": 201094,
+   "kind": "shot"
+  },
+  "metal_hit": {
+   "id": 406562,
+   "kind": "shot"
+  },
+  "metal_scrape": {
+   "id": 530075,
+   "kind": "shot"
+  },
+  "metal_slide": {
+   "id": 448418,
+   "kind": "shot"
+  },
+  "chain_rattle": {
+   "id": 368995,
+   "kind": "shot"
+  },
+  "ratchet": {
+   "id": 454148,
+   "kind": "shot"
+  },
+  "electric_zap": {
+   "id": 512471,
+   "kind": "shot"
+  },
+  "electric_buzz": {
+   "id": 861643,
+   "kind": "shot"
+  },
+  "fire_crackle": {
+   "id": 363092,
+   "kind": "amb",
+   "trim": [
+    0,
+    20
+   ]
+  },
+  "explosion_far": {
+   "id": 156500,
+   "kind": "shot"
+  },
+  "glass_break": {
+   "id": 221528,
+   "kind": "shot"
+  },
+  "water_splash": {
+   "id": 442773,
+   "kind": "shot"
+  },
+  "car_door": {
+   "id": 208695,
+   "kind": "shot"
+  },
+  "thud": {
+   "id": 447922,
+   "kind": "shot"
+  },
+  "body_fall": {
+   "id": 346692,
+   "kind": "shot"
+  },
+  "heartbeat": {
+   "id": 688735,
+   "kind": "shot"
+  },
+  "clock_tick": {
+   "id": 450509,
+   "kind": "shot"
+  },
+  "crowd_murmur": {
+   "id": 457043,
+   "kind": "amb"
+  },
+  "train_pass": {
+   "id": 608267,
+   "kind": "shot"
+  },
+  "low_rumble": {
+   "id": 119782,
+   "kind": "shot"
+  },
+  "steam_hiss": {
+   "id": 211096,
+   "kind": "shot"
+  },
+  "air_release": {
+   "id": 416080,
+   "kind": "shot"
+  },
+  "footsteps": {
+   "id": 521590,
+   "kind": "shot"
+  },
+  "elevator_ding": {
+   "id": 588718,
+   "kind": "shot"
+  },
+  "camera_shutter": {
+   "id": 170229,
+   "kind": "shot"
+  },
+  "room_tone": {
+   "id": 474832,
+   "kind": "amb",
+   "trim": [
+    20,
+    50
+   ]
+  },
+  "workshop_amb": {
+   "id": 766013,
+   "kind": "amb",
+   "trim": [
+    10,
+    40
+   ]
+  },
+  "jet_pass": {
+   "id": 189446,
+   "kind": "shot",
+   "trim": [
+    3.0,
+    11.0
+   ]
+  },
+  "jet_takeoff": {
+   "id": 276291,
+   "kind": "shot",
+   "trim": [
+    5.5,
+    10.5
+   ]
+  },
+  "afterburner": {
+   "id": 413312,
+   "kind": "shot"
+  }
+ }
+}

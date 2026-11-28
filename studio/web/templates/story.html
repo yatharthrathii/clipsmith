@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ st.title }} · ClipSmith{% endblock %}
+{% block nav %}<a href="/">Series</a><span class="sep">/</span><b>{{ st.title }}</b>{% endblock %}
+{% block body %}
+{% set EX = st.kind == 'explainer' %}
+<div class="pagehead">
+  <div class="grow">
+    <h1>{{ st.title }}</h1>
+    <div class="sub">{{ st.slug }} · {{ 'explainer shorts' if EX else 'story' }}{% if st.genre %} · {{ st.genre }}{% endif %}{% if st.logline %} · {{ st.logline }}{% endif %}</div>
+  </div>
+  <div class="actions">
+    <button class="btn" onclick="post('/s/{{ st.slug }}/yt-report')">YouTube report</button>
+    <a class="btn primary" href="/s/{{ st.slug }}/p/{{ (parts|length) + 1 }}">{{ 'New short' if EX else 'New part' }}</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="head"><h2>{{ 'Shorts' if EX else 'Parts' }}</h2><span class="meta">{{ parts|length }}</span></div>
+  <table class="grid">
+    <thead><tr><th>#</th><th>Title</th><th class="num">Lines</th><th class="num">Clips</th><th>Voice</th><th>Policy</th><th>Video</th><th>YouTube</th></tr></thead>
+    <tbody>
+    {% for r in parts %}
+    <tr>
+      <td><a href="/s/{{ st.slug }}/p/{{ r.n }}"><b>P{{ "%02d"|format(r.n) }}</b></a></td>
+      {% if r.has_json %}
+      <td><a href="/s/{{ st.slug }}/p/{{ r.n }}" style="color:var(--fg)">{{ r.title }}</a></td>
+      <td class="num">{{ r.lines }}</td>
+      <td class="num {{ 'dim' if not r.clips }}">{{ r.clips }}{% if r.visual_missing %} <span class="warn" title="visual missing">(-{{ r.visual_missing }})</span>{% endif %}</td>
+      <td class="muted">{{ r.voice }}</td>
+      <td>{% if r.policy %}<span class="band {{ r.policy.band }}">{{ r.policy.score }}</span>{% else %}<span class="dim">—</span>{% endif %}</td>
+      <td>{% if r.video %}<span class="pill ok">ready</span>{% else %}<span class="dim">—</span>{% endif %}</td>
+      <td>{% if r.video_id %}<a href="https://youtu.be/{{ r.video_id }}" target="_blank">{{ r.video_id }}</a> <span class="muted">{{ r.publish_at or "" }}</span>{% else %}<span class="dim">—</span>{% endif %}</td>
+      {% else %}
+      <td colspan="7"><span class="muted">script exists, not imported yet</span>
+        <form method="post" action="/s/{{ st.slug }}/p/{{ r.n }}/import" style="display:inline;margin-left:10px"><button class="mini">Import</button></form></td>
+      {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="8"><div class="empty">No {{ 'shorts' if EX else 'parts' }} yet. Click "{{ 'New short' if EX else 'New part' }}" above.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if not EX %}
+<details class="card">
+  <summary><h2>Characters · prompts</h2></summary>
+  {% for key, ch in st.characters.items() %}
+  <div class="charrow">
+    <div>
+      <b>{{ ch.name }}</b> <span class="muted">{{ key }} · {{ ch.role }} · voice: {{ ch.voice.source }}{% if ch.voice.speaker %}/{{ ch.voice.speaker }}{% endif %}</span>
+      <div class="refs">{% for r in ch.refs %}<a href="/media/{{ st.slug }}/{{ r }}" target="_blank"><img src="/media/{{ st.slug }}/{{ r }}" alt=""></a>{% endfor %}</div>
+    </div>
+    <div>
+      {% for name, pr in chars[key].items() %}
+      <div class="prompt"><span class="muted">{{ name }}</span> <button class="mini" onclick="copyText(this)">copy</button><pre>{{ pr }}</pre></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</details>
+{% endif %}
+
+<details class="card">
+  <summary><h2>Uploads log</h2><span class="meta">{{ uploads|length }}</span></summary>
+  {% if uploads %}
+  <table class="grid"><thead><tr><th>Part</th><th>Video</th><th>Publish at</th><th>Privacy</th><th>Label</th></tr></thead><tbody>
+  {% for u in uploads %}<tr><td>P{{ u.part }}</td><td><a href="https://youtu.be/{{ u.video_id }}" target="_blank">{{ u.video_id }}</a></td><td>{{ u.publish_at }}</td><td>{{ u.privacy }}</td><td>{% if u.synthetic_label %}<span class="pill ok">synthetic</span>{% else %}<span class="pill">no label</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="muted">Nothing uploaded yet.</p>{% endif %}
+</details>
+
+<details class="card">
+  <summary><h2>story.json</h2><span class="meta">brand · voice · defaults · upload template</span></summary>
+  <form method="post" action="/s/{{ st.slug }}/story-json">
+    <textarea name="data" rows="28" class="mono">{{ story_json }}</textarea>
+    <div class="toolbar" style="margin-top:10px"><button>Save</button><span class="muted">Characters, aliases, voices, style lock, upload template, defaults (captions, watermark, fx, gains)</span></div>
+  </form>
+</details>
+{% endblock %}

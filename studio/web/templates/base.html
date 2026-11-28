@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{% block title %}ClipSmith{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><span class="mark"></span>ClipSmith</a>
+  <nav class="crumbs">{% block nav %}{% endblock %}</nav>
+  <span class="spacer"></span>
+  <span class="ver">3D explainer shorts</span>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<pre id="joblog" class="joblog" hidden></pre>
+<div id="jobbar" class="jobbar" hidden>
+  <span class="lbl" id="joblabel"></span>
+  <span class="st" id="jobstatus"></span>
+  <span class="spacer"></span>
+  <button class="mini ghost" onclick="toggleLog()">Log</button>
+</div>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

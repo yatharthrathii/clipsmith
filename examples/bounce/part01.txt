@@ -1,0 +1,20 @@
+TITLE: Why A Rubber Ball Bounces 64% Back And A Clay Ball Stays Flat
+NEW: Belief: "things bounce because the floor pushes them". Truth: the ball stores energy by squashing and gives it back; clay turns it into heat. Restitution ~0.8 for a rubber ball (height ratio = e squared). Illustrative values.
+HOOK: Same height, same floor. Why does only one of them come back up?
+
+[SHOT clip] Two balls, rubber and clay, already falling side by side in a clean studio; rubber bounces, clay splats | motion: slow push-in, hard cut to a low angle at the first impact
+[SFX room_tone 0 v=0.25]
+Same drop. Rubber bounces back, clay goes splat. Why? {bottom}
+>> SAME DROP | *RUBBER* BOUNCES? | *CLAY* STAYS?
+
+[SHOT clip] Macro of the rubber ball hitting the floor in slow motion: it squashes flat, then springs back | motion: locked macro, cut closer at max squash
+Rubber squashes when it lands, like a pressed spring, then snaps back and throws itself up. {bottom}
+>> IT *SQUASHES* | THEN SPRINGS BACK
+
+[SHOT clip] Macro of the clay ball hitting: it flattens and never recovers, faint warm glow where it hit | motion: slow orbit
+Clay squashes too, but never springs back. The energy turns into a little heat inside. {bottom}
+>> CLAY KEEPS THE DENT | ENERGY *BECOMES HEAT*
+
+[SHOT clip] Side view with a height ruler: rubber ball rises to about 64 percent of the drop height | motion: hold, then hard cut back to the first frame
+A good rubber ball returns about sixty-four percent of its height. Which would you rather play with? {bottom}
+>> *64%* OF THE HEIGHT

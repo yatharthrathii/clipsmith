@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block nav %}<b>Series</b>{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div class="grow">
+    <h1>Series</h1>
+    <div class="sub">From script to finished 3D explainer Short: voice, Blender render, build, Policy Guard, YouTube scheduling.</div>
+  </div>
+</div>
+
+<div class="cols">
+  <div>
+    <section class="card">
+      <div class="head"><h2>All series</h2><span class="meta">{{ rows|length }} series</span></div>
+      <table class="grid">
+        <thead><tr><th>Series</th><th>Type</th><th class="num">Scripts</th><th class="num">Shorts</th><th class="num">Uploaded</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="/s/{{ r.story.slug }}"><b>{{ r.story.title }}</b></a> <span class="muted">&nbsp;{{ r.story.slug }}</span></td>
+          <td><span class="tag {{ 'clip' if r.story.kind == 'explainer' else '' }}">{{ 'explainer' if r.story.kind == 'explainer' else 'story' }}</span></td>
+          <td class="num">{{ r.scripts }}</td><td class="num">{{ r.parts }}</td><td class="num {{ 'dim' if not r.uploaded }}">{{ r.uploaded }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty">No series yet. Create one on the right.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="head"><h2>How a Short is made</h2></div>
+      <ol class="flow">
+        <li><span>Write the <b>Script</b>: short lines, caption <code>&gt;&gt; BIG LINE | small line</code>; for Hindi voices write hard words in Devanagari. Save + Import.</span></li>
+        <li><span><b>Voice</b>: Sarvam or ElevenLabs TTS in one click (hear a line in both and pick), or upload your own recording. Timing is derived from the voice.</span></li>
+        <li><span><b>3D animation</b>: pick a Blender script, use <b>Stills check</b> to review framing + lint, then <b>Render clips</b> (one render at a time).</span></li>
+        <li><span><b>Build</b>: captions, SFX and watermark are added to make a 1080x1920 video. The contact sheet shows the whole video at a glance.</span></li>
+        <li><span>Read the <b>Policy Guard</b> report, then <b>Publish</b>: private + scheduled, one slot per day.</span></li>
+      </ol>
+    </section>
+  </div>
+
+  <div>
+    <section class="card">
+      <div class="head"><h2>New series</h2></div>
+      <form method="post" action="/new">
+        <div class="meta" style="grid-template-columns:1fr;margin-top:0">
+          <label class="field">Slug <input name="slug" placeholder="my-channel" pattern="[a-z0-9-]+" required></label>
+          <label class="field">Name <input name="title" placeholder="My Channel" required></label>
+          <label class="field">Type
+            <select name="kind"><option value="explainer">3D explainer shorts (each short standalone)</option><option value="story">Story (images, characters, parts)</option></select>
+          </label>
+          <label class="field">Language
+            <select name="lang"><option value="en">English</option><option value="hi">Hindi / Hinglish</option></select>
+          </label>
+          <div><button class="primary">Create</button></div>
+        </div>
+      </form>
+      <p class="note">An explainer series only gets the scripts / parts / voice / clips / exports folders. Each short's Blender script lives in <code>sims/explain/</code>.</p>
+    </section>
+
+    <section class="card">
+      <div class="head"><h2>Setup</h2></div>
+      <ul class="setup">
+        <li><span class="dot {{ 'ok' if blender else 'err' }}"></span><span class="what">Blender</span><span class="how">{{ 'found' if blender else '.env BLENDER_EXE' }}</span></li>
+        <li><span class="dot {{ 'ok' if sims else 'err' }}"></span><span class="what">Blender scripts</span><span class="how">{{ sims|length }} · sims/explain</span></li>
+        <li><span class="dot {{ 'ok' if sarvam else 'err' }}"></span><span class="what">Sarvam TTS key</span><span class="how">{{ '.env' if sarvam else 'SARVAM_API_KEY missing' }}</span></li>
+        <li><span class="dot {{ 'ok' if elevenlabs else 'err' }}"></span><span class="what">ElevenLabs TTS key</span><span class="how">{{ '.env' if elevenlabs else 'ELEVENLABS_API_KEY missing (optional)' }}</span></li>
+        <li><span class="dot {{ 'ok' if yt.client_secret else 'err' }}"></span><span class="what">YouTube client secret</span><span class="how">.secrets/client_secret.json</span></li>
+        <li><span class="dot {{ 'ok' if yt.token else 'err' }}"></span><span class="what">YouTube token</span><span class="how">{{ 'connected' if yt.token else 'studio yt auth' }}</span></li>
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

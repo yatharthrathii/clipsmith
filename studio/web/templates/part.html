@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}P{{ "%02d"|format(n) }} · {{ st.title }}{% endblock %}
+{% block nav %}<a href="/">Series</a><span class="sep">/</span><a href="/s/{{ st.slug }}">{{ st.title }}</a><span class="sep">/</span><b>P{{ "%02d"|format(n) }}</b>{% endblock %}
+{% block body %}
+{% set EX = st.kind == 'explainer' %}
+{% if not p %}
+<div class="pagehead">
+  <div class="grow">
+    <h1>{{ 'Short' if EX else 'Part' }} {{ n }} · write the script</h1>
+    {% if EX %}<div class="sub">Formula: a familiar thing + a hidden question + a "what if...?" twist + one memorable number. Keep every line short; caption <code>&gt;&gt; BIG | small</code>, <code>{punch}</code> on the reveal. Shot order = order of SHOTS in the Blender script.</div>{% endif %}
+  </div>
+</div>
+<section class="card">
+  <form method="post" action="/s/{{ st.slug }}/p/{{ n }}/script">
+    <textarea name="text" rows="26" class="mono" placeholder="TITLE: ...
+NEW: what is new in this short (policy: distinct episode)
+HOOK: first line of the description
+BG: 06-sfx-music/space_bed.wav
+
+[SHOT clip] English shot description | motion: what moves
+[SFX roadside_amb 0 v=0.35]
+First narration line goes here. {top}
+&gt;&gt; BIG CAPTION | small line">{{ script }}</textarea>
+    <div class="toolbar" style="margin-top:10px"><button class="primary">Save + Import</button><span class="muted">After import, all tabs appear on this page.</span></div>
+  </form>
+</section>
+{% else %}
+{% set clips_n = clips|length %}
+{% set voice_files = vstat.rows|selectattr('file')|list|length %}
+{% set voice_done = vstat.rows and voice_files == vstat.rows|length %}
+<div class="pagehead">
+  <div class="grow">
+    <h1>P{{ "%02d"|format(n) }} · {{ p.title }}</h1>
+    <div class="sub">{{ p.segments|length }} lines · {{ p.shots|length }} shots{% if p.sim %} · <code>{{ p.sim }}</code>{% endif %}{% if video_mtime %} · video {{ video_mtime }}{% endif %}</div>
+  </div>
+  <div class="actions">
+    {% if pol %}<span class="band {{ pol.band }}" title="Policy Guard">{{ pol.score }}/100 {{ pol.band|upper }}</span>{% endif %}
+    {% if p.upload.video_id %}<a class="pill ok" href="https://youtu.be/{{ p.upload.video_id }}" target="_blank">YouTube</a>{% endif %}
+  </div>
+</div>
+
+<div class="stepper">
+  <a class="step done" href="#script"><span class="n"><span>1</span></span><span><span class="t">Script</span><span class="s">{{ p.segments|length }} lines</span></span></a>
+  <a class="step {{ 'done' if voice_done else ('part' if voice_files else '') }}" href="#voice"><span class="n"><span>2</span></span><span><span class="t">Voice</span><span class="s">{{ voice_files }}/{{ vstat.rows|length }}</span></span></a>
+  {% if EX %}<a class="step {{ 'done' if clips_n and clips_n >= p.shots|length else ('part' if clips_n else '') }}" href="#blender"><span class="n"><span>3</span></span><span><span class="t">3D clips</span><span class="s">{{ clips_n }}/{{ p.shots|length }}</span></span></a>
+  {% else %}<a class="step {{ 'done' if status.shots and status.shots|map(attribute='done')|select|list|length == status.shots|length else ('part' if images else '') }}" href="#shots"><span class="n"><span>3</span></span><span><span class="t">Shots</span><span class="s">{{ images|length }} images</span></span></a>{% endif %}
+  <a class="step {{ 'done' if video else ('part' if preview else '') }}" href="#build"><span class="n"><span>4</span></span><span><span class="t">Build</span><span class="s">{{ 'final ready' if video else ('preview' if preview else 'none') }}</span></span></a>
+  <a class="step {{ 'done' if pol and pol.band == 'green' else ('part' if pol else '') }}" href="#policy"><span class="n"><span>5</span></span><span><span class="t">Policy</span><span class="s">{{ (pol.score ~ '/100') if pol else 'not checked' }}</span></span></a>
+  <a class="step {{ 'done' if p.upload.video_id else '' }}" href="#publish"><span class="n"><span>6</span></span><span><span class="t">Publish</span><span class="s">{{ p.upload.publish_at or ('uploaded' if p.upload.video_id else 'pending') }}</span></span></a>
+</div>
+
+<div class="tabs" id="tabs">
+  <a href="#script">Script</a>{% if EX %}<a href="#blender">3D animation</a>{% else %}<a href="#shots">Shots &amp; prompts</a>{% endif %}<a href="#assets">{{ 'Clips' if EX else 'Assets' }}</a><a href="#voice">Voice</a>
+  <a href="#timeline">Timeline</a><a href="#build">Build</a><a href="#policy">Policy</a><a href="#publish">Publish</a>
+</div>
+
+<section id="script" class="card">
+  <div class="head"><h2>Script</h2><span class="meta">scripts/part{{ "%02d"|format(n) }}.txt</span></div>
+  <form method="post" action="/s/{{ st.slug }}/p/{{ n }}/script">
+    <textarea name="text" rows="18" class="mono">{{ script }}</textarea>
+    <div class="toolbar" style="margin-top:10px"><button class="primary">Save + Import</button>
+      <span class="muted">Import keeps your zoom/focus/clip choices (matched by line id). If a line's text changes, its voice shows as "stale".</span></div>
+  </form>
+  <div class="meta">
+    <label class="field">NEW (policy: what is new in this short) <input id="m_new" value="{{ p.new_event }}"></label>
+    <label class="field">End question (optional) <input id="m_end" value="{{ p.end_question }}"></label>
+    <label class="field">Hook (description line 1) <input id="m_hook" value="{{ p.hook }}"></label>
+    <label class="field">Title overlay until (s) <input id="m_title_until" type="number" step="0.1" value="{{ p.title_until if p.title_until is not none else st.defaults.title_until }}"></label>
+    <div class="full"><button class="mini" onclick="saveMeta()">Save meta</button></div>
+  </div>
+</section>
+
+{% if EX %}
+<section id="blender" class="card">
+  <div class="head"><h2>3D animation</h2><span class="meta">Blender headless · sims/explain</span></div>
+  {% if not blender %}<p class="warn">Blender not found. Install it or set BLENDER_EXE in .env.</p>{% endif %}
+  <div class="row">
+    <label>Script <select id="sim_script">{% for s_ in sims %}<option value="{{ s_ }}" {{ 'selected' if s_ == p.sim }}>{{ s_ }}</option>{% else %}<option value="">no scripts (put a .py in sims/explain)</option>{% endfor %}</select></label>
+    <label>Quality <select id="sim_quality"><option value="final">final · 1080p</option><option value="test">test · 540p fast</option></select></label>
+    <label>Shots <input id="sim_shots" placeholder="empty = all · or hook,final" style="width:220px"></label>
+    <button class="btn" onclick="sim('stills')">Stills check</button>
+    <button class="btn primary" onclick="sim('render')">Render clips</button>
+  </div>
+  <p class="note">Stills = 3 frames per shot + lint (framing, floating objects, tags). Render = all clips, then copied automatically to
+     <code>05-clips/part{{ "%02d"|format(n) }}/</code>. Run only one render at a time. The log is in the bar below.</p>
+  {% if sim_shots %}<p class="note">Blender shots: {% for name, fr in sim_shots %}<code>{{ loop.index }} {{ name }} · {{ fr }}f</code> {% endfor %}
+     <span class="muted">· {{ p.shots|length }} [SHOT] in script</span>{% if sim_shots|length != p.shots|length %} <span class="warn">mismatch: script and Blender shot counts differ</span>{% endif %}</p>{% endif %}
+  {% if stills_png %}<h3>Stills · {{ stills_mtime }}</h3><a href="/media/{{ st.slug }}/reports/{{ stills_png }}" target="_blank"><img class="sheet" src="/media/{{ st.slug }}/reports/{{ stills_png }}?t={{ stills_mtime }}" alt=""></a>{% endif %}
+</section>
+{% else %}
+<section id="shots" class="card">
+  <div class="head"><h2>Shots &amp; prompts</h2><a class="mini btn" href="/s/{{ st.slug }}/p/{{ n }}/prompts.md" target="_blank">all on one page</a></div>
+  <p class="note">Make the image in ChatGPT (upload the refs) and save it with exactly the file name shown. Clip: use the same image in Flow/Kling with the motion prompt.</p>
+  {% for pk in packs %}
+  {% set sh = status.shots[loop.index0] %}
+  <div class="shot {{ 'done' if sh.done else '' }}">
+    <div class="shothead"><b>Shot {{ pk.shot }}</b> <span class="tag {{ pk.type }}">{{ pk.type }}</span>
+      <code>{{ pk.filename_image }}</code>{% if pk.filename_clip %} + <code>{{ pk.filename_clip }}</code>{% endif %}
+      <span class="muted">lines: {{ pk.segments|join(", ") }}</span>
+      {% if sh.image %}<span class="pill ok">image</span>{% endif %}{% if sh.clip %}<span class="pill ok">clip</span>{% endif %}</div>
+    {% if pk.refs %}<div class="muted">Upload refs: {{ pk.refs|join(", ") }}</div>{% endif %}
+    <div class="prompt"><button class="mini" onclick="copyText(this)">copy image prompt</button><pre>{{ pk.image_prompt }}</pre></div>
+    {% if pk.motion_prompt %}<div class="prompt"><button class="mini" onclick="copyText(this)">copy motion prompt</button><pre>{{ pk.motion_prompt }}</pre></div>{% endif %}
+    {% for note in pk.notes %}<div class="muted">› {{ note }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section id="assets" class="card">
+  <div class="head"><h2>{{ 'Clips' if EX else 'Assets' }}</h2>{% if EX %}<span class="meta">05-clips/part{{ "%02d"|format(n) }} · {{ clips_n }}</span>{% endif %}</div>
+  {% if EX %}
+  {% if clips %}
+  <div class="cliplist">{% for c in clips %}<div class="clip"><video controls preload="none" class="clipmini" src="/media/{{ st.slug }}/05-clips/part{{ "%02d"|format(n) }}/{{ c }}"></video><code>{{ c }}</code></div>{% endfor %}</div>
+  {% else %}<div class="empty">No clips. Click "Render clips" above, or put <code>p{{ "%02d"|format(n) }}_shotSS.mp4</code> in the folder.</div>{% endif %}
+  <form method="post" action="/s/{{ st.slug }}/p/{{ n }}/asset" enctype="multipart/form-data" class="row" style="margin-top:12px">
+    <input type="hidden" name="kind" value="clip">
+    <label>Name <input name="name" placeholder="p{{ "%02d"|format(n) }}_shot03 (without .mp4)"></label>
+    <label>File <input type="file" name="file" required></label>
+    <button>Upload clip</button>
+  </form>
+  <p class="note">Folder: <code>{{ st.dir }}</code></p>
+  {% else %}
+  <form method="post" action="/s/{{ st.slug }}/p/{{ n }}/asset" enctype="multipart/form-data" class="row">
+    <label>Kind <select name="kind"><option value="image">image → 04-images/part{{ "%02d"|format(n) }}</option><option value="clip">clip → 05-clips</option>
+      <option value="voice">voice line → 03-voice (name = line id, e.g. l3)</option><option value="sfx">sfx/music → 06-sfx-music</option><option value="overlay">overlay PNG → 07-overlays</option></select></label>
+    <label>Name <input name="name" placeholder="file name without extension (optional)"></label>
+    <label>File <input type="file" name="file" required></label><button>Upload</button>
+  </form>
+  <p class="note">Or copy files straight into the folder: <code>{{ st.dir }}</code></p>
+  <h3>Images ({{ images|length }}) · review</h3>
+  <div class="imggrid">
+    {% for im in images %}
+    {% set rv = review.get(im, {}) %}
+    <div class="imgcard {{ 'ok' if rv.get('ok') else '' }}">
+      <a href="/media/{{ st.slug }}/04-images/part{{ "%02d"|format(n) }}/{{ im }}" target="_blank"><img src="/media/{{ st.slug }}/04-images/part{{ "%02d"|format(n) }}/{{ im }}" alt=""></a>
+      <div style="margin-top:6px"><code>{{ im }}</code> {% if rv.get("ok") %}<span class="pill ok">final</span>{% else %}<span class="pill">review</span>{% endif %}</div>
+      <details><summary>review</summary>
+        <form method="post" action="/s/{{ st.slug }}/p/{{ n }}/review">
+          <input type="hidden" name="image" value="{{ im }}">
+          {% for k, label in checks %}<label class="chk"><input type="checkbox" name="checks" value="{{ k }}" {{ "checked" if rv.get("checks", {}).get(k) }}> {{ label }}</label>{% endfor %}
+          <label class="chk"><input type="checkbox" name="ok" value="1" {{ "checked" if rv.get("ok") }}> <b>FINAL (use this)</b></label>
+          <input name="note" placeholder="note" value="{{ rv.get('note', '') }}"><button class="mini">save</button>
+        </form></details>
+    </div>
+    {% endfor %}
+  </div>
+  <h3>Clips ({{ clips|length }})</h3>
+  <ul>{% for c in clips %}<li><code>{{ c }}</code></li>{% else %}<li class="muted">no clips. Policy needs at least 2.</li>{% endfor %}</ul>
+  <h3>SFX / music library</h3>
+  <ul>{% for name, info in sfx.items() %}<li><code>{{ name }}</code> {{ info.file }} {% if info.license %}<span class="ok">{{ info.source }} · {{ info.license }}</span>{% else %}<span class="warn">no license note (06-sfx-music/licenses.json)</span>{% endif %}</li>{% else %}<li class="muted">empty. For a script's [SFX name], put name.mp3 here.</li>{% endfor %}</ul>
+  {% if status.sfx_missing %}<p class="warn">Used in the script but missing: {{ status.sfx_missing|join(", ") }}</p>{% endif %}
+  {% endif %}
+</section>
+
+<section id="voice" class="card">
+  <div class="head"><h2>Voice</h2><span class="meta">{{ voice_files }}/{{ vstat.rows|length }} lines · {{ vstat.narrator_done }} own recordings</span></div>
+  <div class="toolbar">
+    <span class="muted">Narrator: <b style="color:var(--fg)">{{ st.narrator }}</b></span>
+    {% if EX %}<span class="pill {{ 'ok' if voice_done else 'warn' }}">{{ 'all lines ready' if voice_done else 'lines pending' }}</span><span class="muted">AI voice (Sarvam / ElevenLabs) is allowed: policy yellow. Your own recorded voice gives green.</span>
+    {% elif vstat.narrator_tts %}<span class="pill err">{{ vstat.narrator_tts }} narrator lines TTS: policy RED</span>{% endif %}
+    <span class="spacer" style="flex:1"></span>
+    <label class="muted">Voice <select id="v_voice" title="default = this part's voice, otherwise the story default">
+      <option value="">default ({{ p.voice or (narr_voice.source if narr_voice else '-') }})</option>
+      {% for k in voice_names %}{% set off = k in tts_ready and not tts_ready[k] %}<option value="{{ k }}"{{ ' disabled' if off else '' }}>{{ k }}{{ ' (no key)' if off else '' }}</option>{% endfor %}
+    </select></label>
+    <input id="v_only" placeholder="lines: l1,l3 (empty = all)" style="width:180px">
+    <label class="muted" title="generate again even if a take already exists (uses credits)"><input type="checkbox" id="v_force"> regenerate</label>
+    <button class="btn primary" onclick="ttsRun()">Generate TTS</button>
+    <button class="btn" onclick="voiceCompare()" title="generate these lines in every voice (as takes); the audio in use is not changed">Compare</button>
+    <button class="btn" onclick="voiceStt()" title="transcribe the lines in use with Sarvam STT to check pronunciation">STT check</button>
+  </div>
+  <p class="note">TTS plan (default voice): {{ tts_plan|join(", ") or "nothing (all ready)" }}.
+    This part's voice: <select id="v_part" onchange="setPartVoice(this.value)" style="min-height:26px;padding:2px 24px 2px 7px">
+      <option value="">story default</option>{% for k in voice_names %}<option value="{{ k }}"{{ ' selected' if p.voice == k else '' }}>{{ k }}</option>{% endfor %}
+      {% if p.voice and p.voice not in voice_names %}<option value="{{ p.voice }}" selected>{{ p.voice }}</option>{% endif %}
+    </select>
+    {% if not sarvam %}<span class="warn">SARVAM_API_KEY not set in .env.</span>{% endif %}
+    {% if not elevenlabs %}<span class="muted">ELEVENLABS_API_KEY not set in .env (Sarvam only).</span>{% endif %}
+    Takes made by Compare appear in the table's "Takes" column: listen, then click "use". The actual ElevenLabs credit cost is shown in the job log.</p>
+  <details style="margin:10px 0">
+    <summary class="muted" style="cursor:pointer">Upload one long recording (narration for the whole part, 1 s of silence between lines) → auto-split into lines</summary>
+    <form id="takeform" class="row" style="margin-top:10px" onsubmit="return uploadTake(event)">
+      <label>File <input type="file" name="file" accept="audio/*" required></label>
+      <label>Speaker <select name="speaker"><option value="">narrator</option>{% for k in st.characters if k != st.narrator %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>
+      <label>Noise dB <input name="noise" type="number" value="-35" step="1" style="width:80px"></label>
+      <label>Min silence <input name="min_silence" type="number" value="0.45" step="0.05" style="width:80px"></label>
+      <button>Split</button>
+    </form>
+    <pre id="takeout" class="mono" hidden></pre>
+  </details>
+  <table class="grid">
+    <thead><tr><th>Line</th><th>Speaker</th><th>Text</th><th>Source</th><th>Audio</th><th class="num">Dur</th><th>Takes</th></tr></thead>
+    <tbody>
+    {% for r in vstat.rows %}
+    <tr class="{{ r.source }}"><td class="mono">{{ r.id }}</td><td class="muted">{{ r.speaker }}</td><td>{{ p.seg(r.id).text }}</td>
+      <td class="{{ r.source }}">{{ r.take or r.source }}{% if r.stale %} <span class="pill warn">stale</span>{% endif %}</td>
+      <td>{% if r.file %}<audio controls preload="none" src="/media/{{ st.slug }}/03-voice/part{{ "%02d"|format(n) }}/{{ r.file }}"></audio>{% else %}<span class="dim">—</span>{% endif %}</td><td class="num muted">{{ r.dur or "" }}</td>
+      <td class="takes">{% for t in r.takes %}<div class="take{{ ' on' if t.label == r.take else '' }}" title="{{ t.speaker or '' }} {{ t.model or '' }}">
+        <button class="mini" onclick="playTake(this, '/media/{{ st.slug }}/03-voice/part{{ "%02d"|format(n) }}/{{ t.file }}')">&#9654;</button>
+        <span class="mono">{{ t.label }}</span> <span class="muted">{{ t.dur or '' }}s</span>{% if t.stale %} <span class="pill warn">outdated</span>{% elif t.label == r.take %} <span class="muted">in use</span>{% elif r.source != 'human' %} <a href="#" onclick="return useTake('{{ t.label }}', '{{ r.id }}')">use</a>{% endif %}
+      </div>{% else %}<span class="dim">—</span>{% endfor %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section id="timeline" class="card">
+  <div class="head"><h2>Timeline</h2><span class="meta">{{ "%.1f"|format(tl.total) }} s · stills {{ (tl.stats.stills_ratio*100)|int }}% · clips {{ tl.stats.clips_used }}</span></div>
+  <table class="grid tl">
+    <thead><tr><th>id</th><th>shot</th><th class="num">start</th><th>dur</th><th>visual</th><th>voice</th><th>image / clip</th><th>zoom</th><th>focus</th><th>fx</th><th></th></tr></thead>
+    <tbody>
+    {% for s in tl.segs %}
+    <tr data-id="{{ s.id }}">
+      <td class="mono">{{ s.id }}</td><td class="muted">{{ s.shot }}</td><td class="num muted">{{ "%.1f"|format(s.start) }}</td>
+      <td><input class="num" data-k="dur" value="{{ "%.2f"|format(p.seg(s.id).dur) }}" {{ "disabled" if s.voice }} title="if a voice file exists, the duration comes from it"></td>
+      <td class="{{ s.visual }}">{{ s.visual }}</td><td class="{{ s.voice_source }}">{{ s.voice_source }}</td>
+      <td><select data-k="image"><option value="">auto</option>{% for im in images %}<option value="{{ im }}" {{ "selected" if p.seg(s.id).image == im }}>{{ im }}</option>{% endfor %}</select>
+          <select data-k="clip"><option value="">auto</option>{% for c in clips %}<option value="{{ c }}" {{ "selected" if p.seg(s.id).clip == c }}>{{ c }}</option>{% endfor %}</select></td>
+      <td><input class="num" data-k="zoom0" value="{{ s.zoom[0] }}"> <span class="dim">→</span> <input class="num" data-k="zoom1" value="{{ s.zoom[1] }}"></td>
+      <td><input class="num" data-k="focus0" value="{{ s.focus[0] }}"> <input class="num" data-k="focus1" value="{{ s.focus[1] }}"></td>
+      <td><input class="fx" data-k="fx" value='{{ p.seg(s.id).fx|tojson }}' title='{"shake":0.3,"grain":0.4,"flicker":0.2}'></td>
+      <td><button class="mini" onclick="saveSeg('{{ s.id }}')">save</button></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section id="build" class="card">
+  <div class="head"><h2>Build</h2>{% if video_mtime %}<span class="meta">final · {{ video_mtime }}</span>{% endif %}</div>
+  <div class="toolbar">
+    <button class="btn" onclick="build('preview')">Preview · 540p</button>
+    <button class="btn primary" onclick="build('final')">Final · 1080p30</button>
+    {% if video %}<button class="btn" onclick="sheet()">Contact sheet</button>
+    <button class="btn" onclick="phoneSheet()">Phone-size sheet</button>
+    <button class="btn" onclick="hookCheck()">Hook check</button>{% endif %}
+    {% if p.sim %}<button class="btn" onclick="relabel()" title="Use when a label's text/position or a sound's frame changed: runs Blender, but does not render">Redo labels + sound</button>{% endif %}
+    <button class="btn" onclick="reviewClips()">Clips review</button>
+    <span class="muted">After a final build, Policy Guard + Hook check run automatically and the video is copied to the upload folder, named after its title.</span>
+  </div>
+  {% if length %}<p class="note">Estimated length (from script): <b>{{ length.seconds }} s</b> · {{ length.words }} words @ {{ length.rate }}/s{% if length.max %} · max {{ length.max|int }} s{% endif %}{% if length.over %} · <span class="band red">{{ length.over }} s over, cut ~{{ length.cut_words }} words</span>{% endif %} · labels {{ label_count }} · frame-sync sound {{ event_count }}</p>{% endif %}
+  {% if hook %}
+  <h3>Hook check · <span class="band {{ 'green' if hook.reds == 0 and hook.warns <= 1 else ('red' if hook.reds else 'yellow') }}">{{ hook.score }}/100</span> <span class="muted">{{ hook.seconds }} s · {{ hook.shots|length }} shots</span></h3>
+  <ul class="checks">{% for c in hook['items'] %}
+    <li class="{{ {'ok': 'green', 'warn': 'yellow', 'red': 'red'}[c.level] }}"><b>{{ c.label }}</b> <span class="muted">·</span> {{ c.value }}{% if c.fix %}<div class="fix">{{ c.fix }}</div>{% endif %}</li>
+  {% endfor %}</ul>
+  {% endif %}
+  <div class="videos">
+    {% if preview %}<div><span class="cap"><span class="pill">preview</span></span><video controls src="/media/{{ st.slug }}/08-exports/{{ (p.output or (st.slug.upper() ~ '-P' ~ '%02d'|format(n) ~ '.mp4')).replace('.mp4', '-preview.mp4') }}"></video></div>{% endif %}
+    {% if video %}<div><span class="cap"><span class="pill ok">final</span> {{ video_mtime }}</span><video controls src="/media/{{ st.slug }}/08-exports/{{ p.output or (st.slug.upper() ~ '-P' ~ '%02d'|format(n) ~ '.mp4') }}"></video></div>{% endif %}
+    {% if not video and not preview %}<div class="empty" style="flex:1">No video yet. Start with Preview.</div>{% endif %}
+  </div>
+  {% if sheet_png %}<h3>Contact sheet · one frame every 3.5 s</h3><a href="/media/{{ st.slug }}/reports/{{ sheet_png }}" target="_blank"><img class="sheet" src="/media/{{ st.slug }}/reports/{{ sheet_png }}?t={{ video_mtime }}" alt=""></a>{% endif %}
+  {% if phone_png %}<h3>Phone-size sheet · open in a new tab at 100% zoom (each tile = real phone size)</h3><a href="/media/{{ st.slug }}/reports/{{ phone_png }}" target="_blank"><img class="sheet" src="/media/{{ st.slug }}/reports/{{ phone_png }}?t={{ video_mtime }}" alt=""></a>{% endif %}
+</section>
+
+<section id="policy" class="card">
+  <div class="head"><h2>Policy Guard</h2>{% if pol %}<span class="meta">{{ pol.generated_at }}</span>{% endif %}<button class="mini" onclick="runPolicy()">Re-check</button></div>
+  <div id="policybox">
+  {% if pol %}
+    <p><span class="band {{ pol.band }}">{{ pol.score }}/100 {{ pol.band|upper }}</span></p>
+    <p class="note">{{ pol.disclaimer }}</p>
+    <ul class="checks">{% for c in pol.checks %}
+      <li class="{{ c.level }}"><b>{{ c.title }}</b> <span class="muted mono">{{ c.points }}/{{ c.weight }}</span> <span class="muted">·</span> {{ c.detail }}{% if c.fix and c.level in ("red","yellow") %}<div class="fix">{{ c.fix }}</div>{% endif %}</li>
+    {% endfor %}</ul>
+  {% else %}<div class="empty">Not checked yet. It runs automatically after a build, or click Re-check.</div>{% endif %}
+  </div>
+</section>
+
+<section id="publish" class="card">
+  <div class="head"><h2>Publish</h2><span class="meta">YouTube · private + scheduled</span></div>
+  <div class="meta">
+    <label class="field">Title <input id="u_title" value="{{ title_final }}" maxlength="100"></label>
+    <label class="field">Thumbnail
+      <span><form method="post" action="/s/{{ st.slug }}/p/{{ n }}/thumb" style="display:inline"><button class="mini">Make thumbnail</button></form>
+      {% if thumb %}<img class="thumb" src="/media/{{ st.slug }}/08-exports/{{ (p.output or (st.slug.upper() ~ '-P' ~ '%02d'|format(n) ~ '.mp4')).replace('.mp4','-thumb.jpg') }}">{% endif %}</span></label>
+    <label class="field full">Description <textarea id="u_desc" rows="8">{{ desc_final }}</textarea></label>
+    <label class="chk"><input type="checkbox" id="u_syn" {{ "checked" if p.upload.synthetic_label }}> "Altered or synthetic content" label</label>
+    <label class="chk"><input type="checkbox" id="u_kids" {{ "checked" if p.upload.made_for_kids }}> Made for kids (keep OFF)</label>
+    <div class="full"><button class="mini" onclick="saveUpload()">Save</button></div>
+  </div>
+  {% if p.upload.video_id %}
+  <p style="margin-top:12px"><span class="pill ok">uploaded</span> <a href="https://youtu.be/{{ p.upload.video_id }}" target="_blank">{{ p.upload.video_id }}</a> <span class="muted">· publish {{ p.upload.publish_at }}</span></p>
+  {% endif %}
+  {% if yt.token %}
+  <div class="row" style="margin-top:14px">
+    <label>When <select id="u_when"><option value="next">next free slot ({{ st.upload.publish_hour_ist }}:00 IST, 1 per day)</option><option value="at">at this time →</option><option value="now">now, private</option></select></label>
+    <label>Time <input id="u_at" type="datetime-local"></label>
+    <label class="chk" style="align-self:center"><input type="checkbox" id="u_force"> force (despite RED)</label>
+    <button class="btn primary" onclick="ytUpload()">Upload to YouTube</button>
+  </div>
+  <p class="note">Uploads are always private + scheduled. Check the label once in YouTube Studio. Until your Google app passes review, uploaded videos may be locked to private.</p>
+  {% else %}<p class="warn" style="margin-top:12px">YouTube not connected: add <code>.secrets/client_secret.json</code>, then run <code>python -m studio yt auth</code>.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>const SLUG="{{ st.slug }}", N={{ n }};</script>{% endblock %}

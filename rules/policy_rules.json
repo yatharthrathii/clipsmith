@@ -1,0 +1,105 @@
+{
+  "_about": "Policy Guard ke rules. Ye YouTube ki guarantee nahi hai; NOTES.md ki research (Oct 2026) se bane signals hain. Policy badle to yahan thresholds/words badlo, code nahi.",
+  "updated": "2026-10-06",
+  "sources": [
+    "https://support.google.com/youtube/answer/1311392 (YPP: inauthentic / repetitious content)",
+    "https://support.google.com/youtube/answer/14328491 (Altered or synthetic content disclosure)",
+    "https://support.google.com/youtube/answer/72857 (YPP eligibility)"
+  ],
+  "weights": {
+    "narrator_human": 20,
+    "motion_clips": 15,
+    "stills_ratio": 8,
+    "disclosure": 15,
+    "banned_terms": 12,
+    "distinct_episode": 10,
+    "template_repetition": 8,
+    "hook": 4,
+    "duration": 3,
+    "audio_license": 3,
+    "subtitles": 2
+  },
+  "thresholds": {
+    "clips_green": 2,
+    "clips_yellow": 1,
+    "stills_ratio_yellow": 0.85,
+    "stills_ratio_red": 0.97,
+    "hook_max_seconds": 2.0,
+    "title_overlay_max_seconds": 3.0,
+    "duration_min": 15,
+    "duration_ideal_max": 60,
+    "duration_max": 180,
+    "repetition_yellow": 0.6,
+    "repetition_red": 0.8,
+    "min_new_event_chars": 40,
+    "uploads_per_day_max": 1
+  },
+  "required_description_phrases": [
+    "काल्पनिक|kaalpanik|kalpanik"
+  ],
+  "banned_terms": {
+    "_note": "Asli brand/app/bank/trademark. Kahani me generic rakho: 'betting app', 'loan app', 'bank'.",
+    "brands": [
+      "dream11",
+      "dream 11",
+      "my11circle",
+      "mpl",
+      "winzo",
+      "rummycircle",
+      "junglee",
+      "1xbet",
+      "betway",
+      "parimatch",
+      "stake.com",
+      "paytm",
+      "phonepe",
+      "gpay",
+      "google pay",
+      "sbi",
+      "hdfc",
+      "icici",
+      "axis bank",
+      "kotak",
+      "nokia",
+      "samsung",
+      "iphone",
+      "jio",
+      "airtel",
+      "irctc",
+      "zomato",
+      "swiggy",
+      "amazon",
+      "flipkart",
+      "instagram",
+      "whatsapp",
+      "facebook"
+    ],
+    "ringtones": [
+      "nokia tune",
+      "nokia ringtone",
+      "iphone ringtone",
+      "marimba"
+    ]
+  },
+  "emotional_bait_terms": [
+    "मर गया",
+    "मौत",
+    "रो पड़ोगे",
+    "सच्ची घटना",
+    "real story",
+    "true story",
+    "असली घटना",
+    "must watch",
+    "😭"
+  ],
+  "ai_disclosure_keywords": [
+    "ai",
+    "एआई",
+    "synthetic",
+    "काल्पनिक"
+  ],
+  "score_bands": {
+    "green": 80,
+    "yellow": 60
+  }
+}
